@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:todo_app/components/todo_item.dart';
 import 'package:todo_app/data/database.dart';
 
 class HomePage extends StatefulWidget {
@@ -28,6 +29,23 @@ class _HomePageState extends State<HomePage> {
   // text controller
   // final _controller = TextEditingController();
 
+  // Complete the task
+  void completeTask(bool? value, int index) {
+    setState(() {
+      final task = _db.toDoList[index];
+      task.isCompleted = value ?? false;
+      _db.updateDatabase();
+    });
+  }
+
+  // Delete the task
+  void deleteTask(int index) {
+    setState(() {
+      _db.toDoList.removeAt(index);
+    });
+    _db.updateDatabase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,17 +60,11 @@ class _HomePageState extends State<HomePage> {
         itemCount: _db.toDoList.length,
         itemBuilder: (context, index) {
           final task = _db.toDoList[index];
-          return ListTile(
-            title: Text(task.taskName),
-            trailing: Checkbox(
-              value: task.isCompleted,
-              onChanged: (bool? value) {
-                setState(() {
-                  task.isCompleted = value ?? false;
-                  _db.updateDatabase();
-                });
-              },
-            ),
+          return TodoItem(
+            taskName: task.taskName,
+            taskCompleted: task.isCompleted,
+            onChanged: (value) => completeTask(value, index),
+            deleteFunction: (context) => deleteTask(index),
           );
         },
       ),
