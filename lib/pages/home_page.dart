@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:todo_app/data/database.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -8,6 +9,25 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  // Create an instance of the database
+  final _db = ToDoDatabase();
+
+  @override
+  void initState() {
+    // check whether this is the first time opening the app
+    if (!_db.isDataInitialized()) {
+      _db.createInitialData();
+      _db.updateDatabase();
+    } else {
+      _db.loadData();
+    }
+
+    super.initState();
+  }
+
+  // text controller
+  // final _controller = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -17,6 +37,24 @@ class _HomePageState extends State<HomePage> {
         onPressed: () {},
         backgroundColor: Colors.yellow.shade500,
         child: Icon(Icons.add, color: Colors.black87),
+      ),
+      body: ListView.builder(
+        itemCount: _db.toDoList.length,
+        itemBuilder: (context, index) {
+          final task = _db.toDoList[index];
+          return ListTile(
+            title: Text(task.taskName),
+            trailing: Checkbox(
+              value: task.isCompleted,
+              onChanged: (bool? value) {
+                setState(() {
+                  task.isCompleted = value ?? false;
+                  _db.updateDatabase();
+                });
+              },
+            ),
+          );
+        },
       ),
     );
   }
