@@ -15,12 +15,7 @@ class ToDoDatabase {
 
   // create initialization data
   void createInitialData() {
-    toDoList = [
-      ToDo(taskName: 'Make Tutorial', isCompleted: false),
-      ToDo(taskName: 'Do Exercise', isCompleted: false),
-      ToDo(taskName: 'Read a book', isCompleted: true),
-      ToDo(taskName: 'Go for a walk', isCompleted: false),
-    ];
+    toDoList = [];
   }
 
   // load the data from database
